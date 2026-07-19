@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#10151f" />
+    <meta
+      name="description"
+      content="Polymarket 天气最高温 NO 纸面监控控制台"
+    />
+    <title>Weather NO · 纸面监控</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <div>
+            <p class="brand-name">weather<span>no</span></p>
+            <p class="brand-caption">纸面监控台</p>
+          </div>
+        </div>
+
+        <div class="city-header"><div class="side-label">监控城市</div><button class="city-add" id="addCityBtn" aria-label="添加城市">+</button></div>
+        <nav class="city-list" id="cityList" aria-label="监控城市">
+          <div class="city-entry"><button class="city-item is-active" data-city="shanghai" aria-pressed="true"><span class="city-icon">沪</span><span class="city-copy"><strong>上海</strong><small>Asia/Shanghai</small></span><span class="city-pulse is-live" aria-label="运行中"></span></button></div>
+        </nav>
+        <button class="add-city-button" id="addCityButton">+ 添加监控城市</button>
+
+        <div class="side-label side-label-spaced">监控阶段</div>
+        <div class="phase-stack" aria-label="监控阶段">
+          <div class="phase-row is-done"><span class="phase-dot"></span><span>发现市场</span><small>完成</small></div>
+          <div class="phase-row is-done"><span class="phase-dot"></span><span>订阅盘口</span><small>已连接</small></div>
+          <div class="phase-row is-current"><span class="phase-dot"></span><span>价格门控</span><small>监听中</small></div>
+          <div class="phase-row"><span class="phase-dot"></span><span>气象核验</span><small>待触发</small></div>
+          <div class="phase-row"><span class="phase-dot"></span><span>纸面成交</span><small>安全锁定</small></div>
+        </div>
+
+        <div class="sidebar-spacer"></div>
+        <div class="safety-card">
+          <div class="safety-icon">✓</div>
+          <div><strong>Paper-only</strong><p>不连接钱包 · 不发送订单</p></div>
+        </div>
+        <div class="side-footer"><span class="status-led"></span> 服务运行正常 <span class="footer-divider"></span> v0.1.0</div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <button class="mobile-menu" id="menuBtn" aria-label="打开侧栏">
+            <span></span><span></span><span></span>
+          </button>
+          <div class="crumbs"><span>控制台</span><i>/</i><strong>天气市场</strong></div>
+          <div class="top-actions">
+            <span class="mode-badge is-offline" id="modeBadge"><span class="mode-dot"></span>未连接</span>
+            <span class="top-time" id="topTime">--:--:--</span>
+            <button class="icon-button" id="refreshBtn" title="刷新数据" aria-label="刷新数据">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0-14.8-4L3 10m0 0V5m0 5h5M4 13a8.1 8.1 0 0 0 14.8 4L21 14m0 0v5m0-5h-5"/></svg>
+            </button>
+            <button class="pause-button" id="pauseBtn"><span class="pause-bars"></span><span id="pauseText">暂停刷新</span></button>
+          </div>
+        </header>
+
+        <div class="content-wrap">
+          <section class="intro-row">
+            <div>
+              <p class="eyebrow">REAL-TIME WEATHER MARKETS</p>
+              <h1>你好，今天也盯住<span class="accent-text"> NO</span> 价格。</h1>
+              <p class="intro-sub">只在官方气象来源确认温度区间被排除后，模拟逐档吃单。</p>
+            </div>
+            <div class="session-chip"><span class="live-ring"></span><span>市场日</span><strong id="sessionDate">2026-07-19</strong><span class="chip-divider"></span><span id="sessionTz">Asia/Shanghai</span><span class="chip-divider"></span><span>当地</span><strong id="marketLocalTime">—</strong></div>
+          </section>
+
+          <section class="metric-grid" aria-label="运行概览">
+            <article class="metric-card metric-primary">
+              <div class="metric-head"><span>监控市场</span><span class="metric-icon icon-squares">▦</span></div>
+              <div class="metric-value" id="metricMarkets">—</div>
+              <div class="metric-foot"><span class="trend-up">等待</span><span>只读 API 接入</span></div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-head"><span>高水位信号</span><span class="metric-icon icon-flare">✦</span></div>
+              <div class="metric-value" id="metricSignals">—</div>
+              <div class="metric-foot"><span class="trend-up">等待</span><span>本地日内确认</span></div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-head"><span>纸面敞口</span><span class="metric-icon icon-wallet">◈</span></div>
+              <div class="metric-value"><span class="currency">$</span><span id="metricExposure">—</span></div>
+              <div class="metric-foot"><span class="progress-mini"><i style="width:0"></i></span><span>$500 日上限</span></div>
+            </article>
+            <article class="metric-card metric-profit">
+              <div class="metric-head"><span>当前盈利 · 纸面</span><span class="metric-icon">↗</span></div>
+              <div class="metric-value"><span class="profit-sign">—</span><span id="metricProfit"></span></div>
+              <div class="metric-foot"><span class="trend-up" id="metricProfitRoi">等待</span><span>未实现浮盈</span></div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-head"><span>数据新鲜度</span><span class="metric-icon icon-signal">⌁</span></div>
+              <div class="metric-value"><span id="metricFreshness">—</span><small class="unit">秒</small></div>
+              <div class="metric-foot"><span class="status-text is-offline"><i></i> 未连接</span><span id="metricFrame">等待帧</span></div>
+            </article>
+          </section>
+
+          <div class="workspace-grid">
+            <section class="panel event-panel">
+              <div class="panel-topline">
+                <div class="panel-title"><span class="section-kicker">ACTIVE EVENT</span><h2 id="eventTitle">等待活动事件</h2><span class="event-id" id="eventId">尚未发现</span></div>
+                <div class="panel-actions"><span class="connected-pill"><i></i><span id="connectionText">已连接</span></span><button class="dots-button" aria-label="更多操作">•••</button></div>
+              </div>
+              <div class="event-overview">
+                <div class="temperature-block">
+                  <span class="temp-label">当前官方读数</span>
+                  <div class="temp-number"><span id="currentTemp">—</span><sup>°C</sup></div>
+                  <div class="temp-meta"><span class="weather-glyph" id="weatherGlyph">○</span><span id="weatherLabel">等待实时气象快照</span></div>
+                </div>
+                <div class="chart-area">
+                  <div class="chart-heading"><span>NO 卖一价趋势</span><span class="chart-range"><button class="range-btn is-active">1H</button><button class="range-btn">6H</button><button class="range-btn">1D</button></span></div>
+                  <svg id="trendChart" viewBox="0 0 600 150" role="img" aria-label="NO 卖一价趋势图"></svg>
+                  <div class="chart-axis"><span>10:00</span><span>12:00</span><span>14:00</span><span>16:00</span><span>现在</span></div>
+                </div>
+              </div>
+              <div class="event-rule-row">
+                <div class="rule-source"><span class="source-mark">?</span><div><span class="small-label">结算来源</span><strong id="sourceName">等待市场规则</strong></div></div>
+                <div class="rule-detail"><span class="small-label">规则哈希</span><code id="ruleHash">—</code></div>
+                <div class="rule-detail"><span class="small-label">截止条件</span><strong id="cutoffText">—</strong></div>
+                <button class="text-button" id="evidenceBtn">查看证据 <span>↗</span></button>
+              </div>
+              <div class="evidence-drawer" id="evidenceDrawer" hidden>
+                <div class="evidence-grid"><div><span>官方核验读数</span><strong id="evidenceTemperature">—</strong></div><div><span>证据类型</span><strong id="evidenceKind">等待官方快照</strong></div><div><span>站点 / 本地日期</span><strong id="evidenceStationDate">—</strong></div><div><span>锁定监控档</span><strong id="lockedBucket">—</strong></div><div><span>来源发布时间</span><strong id="publishedAt">2026-07-19 16:05 CST</strong></div><div><span>抓取时间</span><strong id="fetchedAt">刚刚</strong></div><div><span>单位 / 精度</span><strong id="unitPrecision">°C / 1 位</strong></div><div><span>原始快照</span><strong class="snapshot-ok">已保存</strong></div></div>
+                <p id="evidenceNote">当前读数来自规则指定站点；高温越过区间上界时才会判定排除。</p>
+              </div>
+
+              <div class="market-section-head"><div><span class="section-kicker">TEMPERATURE BUCKETS</span><h3>温度区间 <span id="bucketCount">11 个活动子市场</span></h3></div><div class="filter-tabs" role="tablist"><button class="filter-tab is-active" data-filter="all">全部</button><button class="filter-tab" data-filter="near">接近触发</button><button class="filter-tab" data-filter="filled">已模拟</button></div></div>
+              <div class="market-table-head"><span>区间</span><span>NO 卖一</span><span>高水位</span><span>盘口深度</span><span>状态</span></div>
+              <div class="market-list" id="marketList" aria-live="polite"></div>
+            </section>
+
+            <aside class="right-rail">
+              <section class="panel weather-panel">
+                <div class="rail-heading"><div><span class="section-kicker">WEATHER CHECK</span><h3>官方气象核验</h3></div><span class="verified-badge">已验证</span></div>
+                <div class="weather-hero"><div class="weather-icon-large" id="weatherIcon">○</div><div><strong id="weatherHigh">—</strong><span id="weatherEvidenceLabel">等待官方日摘要</span></div></div>
+                <div class="weather-meter"><div class="meter-label"><span>温度进度</span><strong id="meterValue">—</strong></div><div class="meter-track"><i id="meterFill" style="width:0"></i><b id="meterMarker" style="left:0"></b></div><div class="meter-ends"><span id="meterMin">—</span><span id="meterMax">等待规则区间</span></div></div>
+                <div class="weather-facts"><div><span>站点</span><strong id="weatherStation">等待结算来源</strong></div><div><span>时区</span><strong id="weatherTimezone">—</strong></div><div><span>数据状态</span><strong id="weatherStatus" class="status-text is-offline"><i></i>等待官方核验</strong></div></div>
+                <button class="wide-button" id="sourceBtn" disabled>等待官方来源 <span>↗</span></button>
+              </section>
+
+              <section class="panel activity-panel"><div class="rail-heading"><div><span class="section-kicker">ACTIVITY</span><h3>最近动态</h3></div><button class="text-button" id="allActivityBtn">全部 <span>→</span></button></div><div class="timeline" id="timeline"></div></section>
+            </aside>
+          </div>
+
+          <section class="bottom-grid">
+            <article class="panel ledger-panel"><div class="rail-heading"><div><span class="section-kicker">PAPER LEDGER</span><h3>纸面成交记录</h3></div><span class="ledger-limit">今日剩余 <strong id="remainingBudget">$373.60</strong></span></div><div class="ledger-table"><div class="ledger-row ledger-head"><span>时间</span><span>市场</span><span>数量</span><span>均价</span><span>费用</span><span>状态</span></div><div id="ledgerList"></div></div><button class="load-more" id="ledgerMore">查看全部记录 <span>→</span></button></article>
+            <article class="panel guard-panel"><div class="rail-heading"><div><span class="section-kicker">SAFETY GUARDRAILS</span><h3>安全边界</h3></div><span class="lock-badge">⌘ 锁定</span></div><div class="guard-list"><div class="guard-row"><span class="guard-icon green">✓</span><div><strong>纸面执行模式</strong><small>未配置钱包或签名器</small></div><span class="guard-state">开启</span></div><div class="guard-row"><span class="guard-icon green">✓</span><div><strong>城市日上限</strong><small>按确认时间顺序计算</small></div><span class="guard-state">$500</span></div><div class="guard-row"><span class="guard-icon amber">!</span><div><strong>低温区间</strong><small>等待最终日摘要</small></div><span class="guard-state is-amber">保护中</span></div><div class="guard-row"><span class="guard-icon green">✓</span><div><strong>规则哈希</strong><small>发现变更即熔断</small></div><span class="guard-state">一致</span></div></div></article>
+          </section>
+          <footer class="page-footer"><span>Weather NO Monitor · Paper-only control plane</span><span id="footerUpdated">最后更新 --</span></footer>
+        </div>
+      </main>
+    </div>
+    <div class="city-modal" id="cityModal" hidden>
+      <form class="city-dialog" id="cityForm">
+        <div class="dialog-head"><div><span class="section-kicker">CITY MANAGEMENT</span><h2>添加监控城市</h2></div><button type="button" class="dialog-close" id="closeCityModal" aria-label="关闭">×</button></div>
+        <label>城市名称<input id="cityName" name="name" required maxlength="80" placeholder="例如 Beijing" /></label>
+        <label>IANA 时区<input id="cityTimezone" name="timezone" required value="Asia/Shanghai" placeholder="例如 Asia/Shanghai" /></label>
+        <label>市场查询词<input id="cityQuery" name="query" required maxlength="120" placeholder="例如 Beijing" /></label>
+        <p class="dialog-note">保存后会写入本地配置。仪表盘立即更新，监控进程重启后才会应用新增或删除。</p>
+        <div class="dialog-actions"><button type="button" class="dialog-cancel" id="cancelCityModal">取消</button><button type="submit" class="dialog-submit">保存城市</button></div>
+      </form>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

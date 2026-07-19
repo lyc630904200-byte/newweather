@@ -1,0 +1,32 @@
+paper:
+  shares: "100"
+  per_market_budget: "100"
+  per_city_day_budget: "500"
+  taker_fee_rate_default: "0.05"
+
+price:
+  threshold: "0.90"
+  increment: "0.01"
+  websocket_ping_seconds: 10
+  discovery_seconds: 60
+  weather_request_min_interval_seconds: 1
+
+storage:
+  records_path: data/records.jsonl
+  frames_path: data/frames.jsonl
+  snapshots_dir: data/snapshots
+
+cities:
+  # Add one or more profiles. The timezone is mandatory so that the market's
+  # local calendar day is never inferred from UTC or the host machine.
+  - name: Shanghai
+    timezone: Asia/Shanghai
+    query: Shanghai
+    # Optional: replace today's event with a listed future local-day event.
+    # market_date: "2026-07-20"
+
+sources:
+  # Unknown sources are rejected; no substitute station is used.
+  allow_wunderground: true
+  allow_noaa: true
+  allow_hko: true
